@@ -1,0 +1,18 @@
+# Compiled binaries and tests
+lkrec
+lkrec_linux_*
+lkrec_s3_*
+lkrec_darwin_*
+*.test
+*.out
+
+# Environment & local secrets
+.env
+*.env
+
+# Runtime recording artifacts
+*.ogg
+*.tracks/
+
+# OS
+.DS_Store

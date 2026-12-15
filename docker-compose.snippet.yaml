@@ -1,0 +1,22 @@
+# Add next to livekit / livekit-sip in your compose file (host networking, like the LiveKit containers).
+services:
+  lkrec:
+    image: ghcr.io/thanush101/lkrec:latest  # S3-enabled image (or build locally: docker build --build-arg TAGS=s3 -t lkrec:latest .)
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      LKREC_CONFIG: /etc/lkrec/lkrec.yaml
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      LKREC_API_TOKEN: ${LKREC_API_TOKEN}
+    volumes:
+      - ./lkrec.yaml:/etc/lkrec/lkrec.yaml:ro
+      - /var/lib/lkrec:/var/lib/lkrec   # chown 65532:65532, mode 0700
+    stop_signal: SIGTERM
+    stop_grace_period: 60s
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]

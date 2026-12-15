@@ -1,0 +1,34 @@
+# lkrec configuration (egress-style: one YAML file via LKREC_CONFIG, or the whole body in LKREC_CONFIG_BODY).
+# Secrets belong in the environment, not here: LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LKREC_API_TOKEN.
+# Unknown keys are rejected at startup.
+ws_url: ws://127.0.0.1:7880        # LiveKit server (env LIVEKIT_WS_URL)
+http_addr: 127.0.0.1:18791         # API listen address (env LKREC_HTTP_ADDR); keep it private
+output_dir: /var/lib/lkrec         # (env LKREC_OUTPUT_DIR); created 0700, files 0600
+identity_prefix: eg_rec_           # hidden recorder participant = <prefix><room>
+empty_grace_ms: 1500               # call ends this long after the last non-agent participant leaves
+start_timeout_ms: 60000            # give up if nobody joins
+anchor_pkts: 10                    # packets used to place each talkspurt on the wall clock (sync fix)
+merge:
+  mode: remux                      # remux = zero-transcode, one channel per participant; mix = ffmpeg decode/mix/encode
+  right_prefixes: []               # identities on the agent (right) channel besides agent-kind participants
+  keep_tracks: false
+  concurrency: 1                   # merges at the same time
+  ffmpeg: ""                       # only for mode mix or as remux fallback; "" = keep per-track files instead
+s3:
+  bucket: ""                       # "" = local disk only; needs a binary built with -tags s3
+  prefix: calls
+  region: us-east-1
+  endpoint: ""                     # S3-compatible stores (MinIO, R2)
+  force_path_style: false
+  keep_local: false
+limits:                            # safety limits
+  max_concurrent_calls: 200        # more starts get HTTP 429
+  max_call_s: 14400
+  max_gap_s: 3600
+  max_tracks_per_call: 8
+  max_track_mb: 256
+  min_free_disk_mb: 1024           # starts get HTTP 507 below this
+  memory_limit_mb: 0               # Go soft memory limit; 0 = none
+  token_ttl_s: 21600
+  max_name_len: 200
+  max_body_bytes: 4096

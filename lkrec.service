@@ -1,0 +1,35 @@
+# systemd unit. Install: copy the binary to /usr/local/bin/lkrec, the config to /etc/lkrec/lkrec.yaml and the
+# secrets (LIVEKIT_API_KEY=, LIVEKIT_API_SECRET=, LKREC_API_TOKEN=) to /etc/lkrec/lkrec.env (mode 0600), then
+#   systemctl daemon-reload && systemctl enable --now lkrec
+[Unit]
+Description=lkrec LiveKit call recorder
+After=network-online.target livekit-server.service
+Wants=network-online.target
+
+[Service]
+Environment=LKREC_CONFIG=/etc/lkrec/lkrec.yaml
+EnvironmentFile=/etc/lkrec/lkrec.env
+ExecStart=/usr/local/bin/lkrec
+# SIGTERM stops every recording and finalizes its file before exit.
+KillSignal=SIGTERM
+TimeoutStopSec=60
+Restart=on-failure
+RestartSec=2
+DynamicUser=yes
+StateDirectory=lkrec
+StateDirectoryMode=0700
+UMask=0077
+MemoryMax=512M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

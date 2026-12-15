@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Vet (default & s3)
+        run: |
+          go vet ./...
+          go vet -tags s3 ./...
+
+      - name: Test (default & s3)
+        run: |
+          go test -race -v ./...
+          go test -race -tags s3 -v ./...
+
+      - name: Build static binaries
+        run: |
+          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /tmp/lkrec .
+          CGO_ENABLED=0 go build -tags s3 -trimpath -ldflags "-s -w" -o /tmp/lkrec_s3 .
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image (TAGS=s3)
+        run: docker build --build-arg TAGS=s3 -t lkrec:ci .
